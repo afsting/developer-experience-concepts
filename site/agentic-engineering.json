@@ -1,0 +1,75 @@
+{
+  "framing": "This role asks for a leader who can move a team from using AI as an assistant to engineers directing and reviewing the work of AI agents. This page separates what I am already doing from how I would approach it with your team.",
+  "evidence": [
+    {
+      "title": "Tooling for agents",
+      "description": "I build agent skills, use repository instructions to give agents durable context, and create tools for agentic development."
+    },
+    {
+      "title": "Agents testing AI",
+      "description": "An AI agent plays the caller against our contact-center AI agents, and an AI judge scores each conversation against expected criteria. It runs on demand in the delivery pipeline."
+    },
+    {
+      "title": "Sharing what works and what doesn't",
+      "description": "I write internal blogs for the developer community and am open about how I use coding agents, including where they fall short."
+    },
+    {
+      "title": "Adoption",
+      "description": "My team has embraced coding agents, and I have seen the approach influence adoption on at least two other teams. The change is still in progress."
+    }
+  ],
+  "stages": [
+    {
+      "title": "1. Assistant",
+      "description": "Engineers write the code; AI suggests and explains.",
+      "gate": "Move on when the team has shared instructions and knows what data may go into a prompt."
+    },
+    {
+      "title": "2. Delegated tasks",
+      "description": "Agents complete well-scoped changes; engineers review every line.",
+      "gate": "Move on when tests and pipeline checks catch failures without relying on the reviewer alone."
+    },
+    {
+      "title": "3. Directed workflows",
+      "description": "Agents analyze, write, test, and document; engineers set intent, review, and approve.",
+      "gate": "Move on when change failure rate and escaped defects hold at or below baseline."
+    },
+    {
+      "title": "4. Supervised automation",
+      "description": "Agents run recurring work such as dependency updates; people approve and audit samples.",
+      "gate": "Stay only while audits pass. Pull work back a stage when they do not."
+    }
+  ],
+  "guardrails": [
+    "A named engineer is accountable for every merged change, whoever or whatever wrote it.",
+    "Agent output passes the same tests, security scans, and review as human code.",
+    "AI features get evaluations before release and again when a model or prompt changes.",
+    "Agents get the least access that does the job, and no production data without explicit approval.",
+    "In underwriting, AI supports the decision. Adverse and uncertain outcomes go to a person."
+  ],
+  "people": [
+    {
+      "title": "Show, don't mandate",
+      "description": "Lead with working examples from our own backlog, and be honest about failures."
+    },
+    {
+      "title": "Take concerns seriously",
+      "description": "Apprehension about this change is reasonable. Engineers need to hear where their judgment matters more, not less."
+    },
+    {
+      "title": "Protect learning time",
+      "description": "Pairing, short practice sessions, and a shared library of instructions and skills the whole team maintains."
+    },
+    {
+      "title": "Grow the roles",
+      "description": "Update development plans so design, review, and domain knowledge are recognized and rewarded."
+    }
+  ],
+  "measures": [
+    "Lead time from ready work to production",
+    "Change failure rate and escaped defects",
+    "Review rework on agent-authored changes",
+    "Time from application to underwriting decision",
+    "How the team says the change is going"
+  ]
+}

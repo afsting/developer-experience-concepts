@@ -17,41 +17,33 @@
     resume: {
       name: 'the Résumé page',
       questions: [
-        "What's Raymond's experience with developer experience and platform engineering?",
-        'What technologies does he specialize in?',
+        "What's Raymond's experience leading teams through AI adoption?",
+        'What modernization work has he led?',
         'Tell me about his leadership experience.',
       ],
     },
-    'dora-metrics': {
-      name: 'the DORA Metrics page',
+    'underwriting-demo': {
+      name: 'the Underwriting Demo page',
       questions: [
-        'What do these DORA metrics mean?',
-        "What counts as a 'high performer' by DORA benchmarks?",
-        'How is this data kept up to date?',
+        'What is the AI allowed to decide in this demo?',
+        'Why are there no automated declines?',
+        'What would this need before production?',
       ],
     },
-    'security-scorecard': {
-      name: 'the Security Scorecard page',
+    'agentic-engineering': {
+      name: 'the Agentic Engineering page',
       questions: [
-        'What security practices does this site demonstrate?',
-        'How often is this scorecard updated?',
-        'What would Raymond bring to a DevSecOps program?',
+        'What has Raymond already done with coding agents?',
+        'How would he keep quality high?',
+        'How would he handle concerns from engineers?',
       ],
     },
     '100-day-plan': {
       name: 'the 100-Day Plan page',
       questions: [
         "What would Raymond focus on in his first 30 days?",
-        'How does this plan address people leadership?',
-        "What's his approach to stakeholder relationships?",
-      ],
-    },
-    'engineering-enablement': {
-      name: 'the Engineering Enablement page',
-      questions: [
-        'How does this program actually get adopted, not just launched?',
-        "What's the office-hours/coaching cadence for?",
-        'How does this map to the Community of Practice work?',
+        'How will he learn underwriting?',
+        "What's his approach to cloud migration?",
       ],
     },
     'how-it-was-built': {

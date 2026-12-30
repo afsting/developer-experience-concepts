@@ -19,6 +19,7 @@ site/                       Static site, no build tooling required to view
   content.json              ← résumé content lives here, edit this not the HTML
   build.js                  renders content.json into the HTML pages
   index.html, how-it-was-built.html, 404.html, styles.css
+  underwriting-demo.*       demo UI + synthetic cases (backend: infra/lambda/underwriting/)
 .github/workflows/
   deploy.yml                push to main → cdk deploy → s3 sync → CF invalidation
   cdk-diff.yml              PR touching infra/** → cdk diff posted as PR comment

@@ -1,0 +1,85 @@
+{
+  "disclaimer": "Every applicant, record, and threshold here is synthetic and illustrative. None of it comes from Mutual of Omaha or any carrier's underwriting guidelines.",
+  "cases": [
+    {
+      "id": "clean",
+      "label": "Applicant A — clean file",
+      "teaser": "Nothing unusual anywhere.",
+      "application": {
+        "age": 34,
+        "faceAmount": 250000,
+        "termYears": 20,
+        "heightInches": 70,
+        "weightPounds": 170,
+        "tobacco": false,
+        "disclosedConditions": [],
+        "disclosedMedications": []
+      },
+      "evidence": {
+        "prescriptions": [],
+        "drivingRecord": [],
+        "physicianNotes": "Annual physical. No complaints. Blood pressure 116/74. Lab results within normal limits. Exercises four times a week."
+      }
+    },
+    {
+      "id": "controlled",
+      "label": "Applicant B — disclosed and controlled",
+      "teaser": "Treated high blood pressure, fully disclosed.",
+      "application": {
+        "age": 41,
+        "faceAmount": 200000,
+        "termYears": 20,
+        "heightInches": 66,
+        "weightPounds": 165,
+        "tobacco": false,
+        "disclosedConditions": ["hypertension"],
+        "disclosedMedications": ["lisinopril"]
+      },
+      "evidence": {
+        "prescriptions": [{ "drug": "lisinopril", "treats": "hypertension", "fills": 24 }],
+        "drivingRecord": [{ "violation": "Speeding", "yearsAgo": 4 }],
+        "physicianNotes": "Follow-up for hypertension. Blood pressure 122/78, well controlled on current dose for two years. No other concerns."
+      }
+    },
+    {
+      "id": "notes",
+      "label": "Applicant C — the rules look fine",
+      "teaser": "Passes every rule. The physician notes tell a different story.",
+      "application": {
+        "age": 45,
+        "faceAmount": 400000,
+        "termYears": 20,
+        "heightInches": 71,
+        "weightPounds": 188,
+        "tobacco": false,
+        "disclosedConditions": [],
+        "disclosedMedications": []
+      },
+      "evidence": {
+        "prescriptions": [],
+        "drivingRecord": [],
+        "physicianNotes": "Patient reports intermittent chest tightness when climbing stairs over the past month. Resting ECG inconclusive. Referred to cardiology for a stress test, not yet completed."
+      }
+    },
+    {
+      "id": "undisclosed",
+      "label": "Applicant D — missing disclosure",
+      "teaser": "Pharmacy data disagrees with the application.",
+      "application": {
+        "age": 52,
+        "faceAmount": 300000,
+        "termYears": 15,
+        "heightInches": 68,
+        "weightPounds": 198,
+        "tobacco": false,
+        "disclosedConditions": [],
+        "disclosedMedications": []
+      },
+      "evidence": {
+        "prescriptions": [{ "drug": "metformin", "treats": "diabetes", "fills": 11 }],
+        "drivingRecord": [],
+        "physicianNotes": "Routine visit. Continue metformin. Recheck A1c in three months."
+      }
+    }
+  ]
+}

@@ -85,9 +85,11 @@ jobs:
             --cache-control "no-cache, no-store, must-revalidate" \
             --delete
 
-          # Sync static assets with long-lived cache headers.
+          # Sync static assets. File names aren't content-hashed, so browsers
+          # revalidate them (a cheap 304); CloudFront still caches at the edge
+          # and is invalidated below.
           # dora-metrics.json / security-scorecard.json are excluded from
-          # both syncs — they're owned exclusively by their own scheduled
+          # every sync — they're owned exclusively by their own scheduled
           # workflows (dora-metrics.yml / security-scorecard.yml), which
           # write directly to S3. Without this exclude, --delete here
           # would remove them (they're git-untracked, so absent from this
@@ -96,10 +98,19 @@ jobs:
           # from a gitignored file, so --delete must not touch it.
           aws s3 sync site/ "s3://${{ steps.cdk-outputs.outputs.bucket_name }}/" \
             --exclude "*.html" \
+            --exclude "*.json" \
+            --exclude "private/*" \
+            --cache-control "max-age=0, must-revalidate" \
+            --delete
+
+          # Data files change in place, so they are never cached by browsers.
+          aws s3 sync site/ "s3://${{ steps.cdk-outputs.outputs.bucket_name }}/" \
+            --exclude "*" \
+            --include "*.json" \
             --exclude "dora-metrics.json" \
             --exclude "security-scorecard.json" \
             --exclude "private/*" \
-            --cache-control "max-age=31536000, immutable" \
+            --cache-control "no-cache, no-store, must-revalidate" \
             --delete
 
       - name: Invalidate CloudFront cache
