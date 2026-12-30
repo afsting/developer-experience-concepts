@@ -566,10 +566,9 @@ export class ResumeSiteStack extends cdk.Stack {
       actions: ['s3:GetObject'],
       resources: [
         siteBucket.arnForObjects('content.json'),
-        siteBucket.arnForObjects('dora-metrics.json'),
-        siteBucket.arnForObjects('security-scorecard.json'),
         siteBucket.arnForObjects('100-day-plan.json'),
-        siteBucket.arnForObjects('engineering-enablement.json'),
+        siteBucket.arnForObjects('agentic-engineering.json'),
+        siteBucket.arnForObjects('underwriting-cases.json'),
       ],
     }));
     // Dedicated to this Lambda alone — never shared with the GitHub OIDC
@@ -581,6 +580,43 @@ export class ResumeSiteStack extends cdk.Stack {
     chatFn.addToRolePolicy(new iam.PolicyStatement({
       actions: ['bedrock:ApplyGuardrail'],
       resources: [chatGuardrail.attrGuardrailArn],
+    }));
+
+    // ---- Underwriting demo (site/underwriting-demo.html) ----
+    // Rules engine plus a Bedrock evidence-review agent over synthetic cases.
+    // Visitors send only a case ID, so no free text reaches the model and no
+    // guardrail is attached. Nova Lite rather than the chat model: each run
+    // is several calls, and Haiku's per-minute request quota in this account
+    // is too low to share.
+    const underwritingModelId = 'us.amazon.nova-lite-v1:0';
+    const underwritingFn = new lambdaNode.NodejsFunction(this, 'UnderwritingFunction', {
+      entry: path.join(__dirname, '../lambda/underwriting/index.ts'),
+      runtime: lambda.Runtime.NODEJS_24_X,
+      architecture: lambda.Architecture.ARM_64,
+      timeout: cdk.Duration.seconds(25),
+      environment: {
+        RUN_TABLE_NAME: chatSessionTable.tableName,
+        SITE_BUCKET_NAME: siteBucket.bucketName,
+        KVS_ARN: sessionKvs.keyValueStoreArn,
+        MODEL_ID: underwritingModelId,
+      },
+      bundling: { externalModules: [] },
+    });
+    chatSessionTable.grant(underwritingFn, 'dynamodb:UpdateItem');
+    underwritingFn.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['cloudfront-keyvaluestore:GetKey'],
+      resources: [sessionKvs.keyValueStoreArn],
+    }));
+    underwritingFn.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['s3:GetObject'],
+      resources: [siteBucket.arnForObjects('underwriting-cases.json')],
+    }));
+    underwritingFn.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['bedrock:InvokeModel'],
+      resources: [
+        `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/${underwritingModelId}`,
+        'arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0',
+      ],
     }));
 
     // ---- HTTP API (API Gateway v2) fronting the three Lambdas ----
@@ -636,6 +672,7 @@ export class ResumeSiteStack extends cdk.Stack {
     addAuthRoute('AdminAllowlistDelete', 'DELETE /auth/admin/allowlist', adminFn, '/auth/admin/allowlist');
     addAuthRoute('AdminInterviewPrep', 'GET /auth/admin/interview-prep', interviewPrepFn, '/auth/admin/interview-prep');
     addAuthRoute('Chat', 'POST /api/chat', chatFn, '/api/chat');
+    addAuthRoute('Underwrite', 'POST /api/underwrite', underwritingFn, '/api/underwrite');
     addAuthRoute('SessionWhoAmI', 'GET /auth/session', sessionFn, '/auth/session');
     addAuthRoute('SessionLogout', 'POST /auth/logout', sessionFn, '/auth/logout');
     addAuthRoute('AdminMagicLink', 'POST /auth/admin/magic-link', magicLinkFn, '/auth/admin/magic-link');
@@ -654,10 +691,9 @@ export class ResumeSiteStack extends cdk.Stack {
     // The site previously sent none of these at all (no HSTS, no CSP,
     // nothing) — a real gap for a site whose own content pitches
     // DevSecOps practices. CSP is scoped to this site's actual resource
-    // origins, not a blanket allow: 'self' plus the two concrete
-    // cross-origin fetches the site makes (raw.githubusercontent.com for
-    // the live catalog-info.yaml fetch in catalog-render.js, github.com
-    // for the three CI status badge <img>s in how-it-was-built.html).
+    // origins, not a blanket allow: 'self' plus the one cross-origin load
+    // the site makes (github.com for the three CI status badge <img>s in
+    // how-it-was-built.html).
     // script-src has no 'unsafe-inline' — the two pages that used to need
     // it (login.html, admin.html) had their inline <script> blocks
     // extracted to login.js/admin.js specifically to allow this.
@@ -695,7 +731,7 @@ export class ResumeSiteStack extends cdk.Stack {
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: https://github.com",
             "font-src 'self'",
-            "connect-src 'self' https://raw.githubusercontent.com",
+            "connect-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
@@ -860,21 +896,20 @@ export class ResumeSiteStack extends cdk.Stack {
     });
 
     // ----------------------------------------------------------------
-    // /api/chat — same HTTP API/origin as /auth/*, same reasoning
-    // (same-origin, no CORS needed; Host header must not be forwarded).
-    // Unlike /auth/*, this route sits behind the session-check gate by
-    // virtue of the site itself being gated — an unauthenticated visitor
-    // never reaches a page that loads the chat widget in the first
-    // place, and the Lambda re-verifies the session cookie server-side
-    // regardless (never trust the client alone).
+    // /api/chat and /api/underwrite — same HTTP API/origin as /auth/*, same
+    // reasoning (same-origin, no CORS needed; Host header must not be
+    // forwarded). Neither has the session-check function attached; each
+    // Lambda verifies the session cookie server-side.
     // ----------------------------------------------------------------
-    distribution.addBehavior('/api/chat', new origins.HttpOrigin(authApiDomain), {
-      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
-      allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-      cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-      responseHeadersPolicy: securityHeadersPolicy,
-      originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-    });
+    for (const apiPath of ['/api/chat', '/api/underwrite']) {
+      distribution.addBehavior(apiPath, new origins.HttpOrigin(authApiDomain), {
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+        allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+        cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+        responseHeadersPolicy: securityHeadersPolicy,
+        originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+      });
+    }
 
     this.distributionDomainName = distribution.distributionDomainName;
 

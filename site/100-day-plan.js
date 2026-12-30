@@ -125,11 +125,11 @@
   }
 
   Promise.all([
-    fetch('100-day-plan.json').then(function (res) {
+    fetch('100-day-plan.json?v=2').then(function (res) {
       if (!res.ok) throw new Error('Failed to load 100-day plan: ' + res.status);
       return res.json();
     }),
-    fetch('content.json')
+    fetch('content.json?v=2')
       .then(function (res) {
         return res.ok ? res.json() : null;
       })

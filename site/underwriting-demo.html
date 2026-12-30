@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A demonstration of same-day life insurance decisions: rules, an AI evidence-review agent, and human review." />
+  <title>Underwriting Demo – Raymond Page</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a4e8a'/%3E%3Ctext x='50' y='68' font-family='Arial,sans-serif' font-size='52' font-weight='700' fill='%23fff' text-anchor='middle'%3ERP%3C/text%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Underwriting Demo – Raymond Page" />
+  <meta property="og:description" content="A demonstration of same-day life insurance decisions: rules, an AI evidence-review agent, and human review." />
+  <meta property="og:url" content="https://resume.pages-enterprise.com/underwriting-demo.html" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Underwriting Demo – Raymond Page" />
+  <meta name="twitter:description" content="A demonstration of same-day life insurance decisions: rules, an AI evidence-review agent, and human review." />
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body data-page="underwriting-demo" class="has-side-nav">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <nav class="side-nav" aria-label="Page navigation">
+    <ul>
+      <li><a href="#design">Design</a></li>
+      <li><a href="#try">Try It</a></li>
+      <li><a href="#result">Result</a></li>
+      <li><a href="#production">Production Gaps</a></li>
+    </ul>
+  </nav>
+
+  <header role="banner">
+    <div class="container">
+      <h1 id="site-name"><a href="index.html" style="color:inherit;text-decoration:none;">Raymond Page</a></h1>
+      <p class="subtitle">Same-Day Underwriting Demo</p>
+      <nav aria-label="Feature navigation" id="global-nav" class="feature-nav"></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container prose" style="padding-top:2.5rem;padding-bottom:4rem;">
+
+    <h2 id="design">How a Decision Is Made</h2>
+    <ol>
+      <li><strong>Rules decide first.</strong> A deterministic, testable engine checks the application, prescription history, and driving record.</li>
+      <li><strong>An AI agent reviews the evidence.</strong> It requests records through tools and reads what rules can't, such as free-text physician notes.</li>
+      <li><strong>AI can only add caution.</strong> Its concerns send a case to a person. It cannot approve, decline, or price, and if it fails the case also goes to a person.</li>
+      <li><strong>Concerns are traceable.</strong> Each one carries a quote, and code checks that the quote really appears in the source.</li>
+      <li><strong>No automated declines.</strong> Anything that isn't a clean approval is decided by an underwriter.</li>
+    </ol>
+
+    <h2 id="try">Try It</h2>
+    <p class="callout" id="disclaimer">Loading…</p>
+    <div class="uw-cases" id="case-list" role="group" aria-label="Choose an applicant"></div>
+    <div id="case-detail" hidden>
+      <div class="highlights-grid">
+        <div class="highlight-card">
+          <h3>Application</h3>
+          <dl class="uw-facts" id="application-facts"></dl>
+        </div>
+        <div class="highlight-card">
+          <h3>Evidence on File</h3>
+          <dl class="uw-facts" id="evidence-facts"></dl>
+        </div>
+      </div>
+      <p><button type="button" class="button uw-button" id="run-button">Run underwriting</button></p>
+    </div>
+
+    <h2 id="result">Result</h2>
+    <p class="uw-muted" id="flow-hint" hidden>Select any step to see its details. Select it again to close.</p>
+    <ol class="flow" id="flow" aria-label="Review process">
+      <li><button type="button" class="flow-node" data-step="application" disabled><strong>Application received</strong><span></span></button></li>
+      <li><button type="button" class="flow-node" data-step="rules" disabled><strong>Rules engine</strong><span></span></button></li>
+      <li>
+        <button type="button" class="flow-node" data-step="agent" disabled><strong>AI agent requests evidence</strong><span></span></button>
+        <ul class="flow-row">
+          <li><button type="button" class="flow-node" data-step="get_prescription_history" disabled><strong>Prescription history</strong><span></span></button></li>
+          <li><button type="button" class="flow-node" data-step="get_driving_record" disabled><strong>Driving record</strong><span></span></button></li>
+          <li><button type="button" class="flow-node" data-step="get_physician_notes" disabled><strong>Physician notes</strong><span></span></button></li>
+        </ul>
+      </li>
+      <li><button type="button" class="flow-node" data-step="submit_review" disabled><strong>AI findings</strong><span></span></button></li>
+      <li><button type="button" class="flow-node" data-step="decision" disabled><strong>Combine rules and findings</strong><span></span></button></li>
+      <li class="flow-branch">
+        <button type="button" class="flow-node" data-step="approve" disabled><strong>Instant approval</strong><span></span></button>
+        <button type="button" class="flow-node" data-step="refer" disabled><strong>Underwriter review</strong><span></span></button>
+      </li>
+    </ol>
+    <div id="result-panel" aria-live="polite">
+      <p class="uw-muted">Choose an applicant and run underwriting.</p>
+    </div>
+
+    <div id="underwriter-panel" class="highlight-card uw-step" hidden>
+      <h3>Underwriter Review (simulation)</h3>
+      <p>The person decides. Nothing on this panel is saved or sent.</p>
+      <label for="underwriter-note">Reasoning for the file</label>
+      <textarea id="underwriter-note" class="uw-note" rows="3"></textarea>
+      <div class="uw-cases">
+        <button type="button" class="button uw-button" data-action="Approved">Approve</button>
+        <button type="button" class="button uw-button" data-action="More evidence requested">Request more evidence</button>
+        <button type="button" class="button uw-button" data-action="Declined">Decline</button>
+      </div>
+      <p id="underwriter-outcome" role="status"></p>
+    </div>
+
+    <h2 id="production">What Production Would Still Need</h2>
+    <ul>
+      <li>Underwriting, actuarial, and compliance ownership of every rule and threshold.</li>
+      <li>An evaluation set of adjudicated cases, run on every model, prompt, or rule change.</li>
+      <li>Bias and disparate-impact testing, and documented model governance.</li>
+      <li>Real evidence integrations with consent, encryption, retention, and audit trails.</li>
+      <li>Monitoring of referral rates and overrides, with a way to switch AI off without stopping underwriting.</li>
+    </ul>
+
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <p>Raymond Page &middot; <a href="index.html">Résumé</a></p>
+    </div>
+  </footer>
+
+  <script src="nav.js?v=2"></script>
+  <script src="underwriting-demo.js"></script>
+  <script src="chat-widget.js?v=2"></script>
+</body>
+</html>

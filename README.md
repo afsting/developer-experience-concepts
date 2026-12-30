@@ -1,11 +1,12 @@
-# Raymond Page — Developer Experience Portfolio
+# Raymond Page — Résumé Portfolio
 
 ## What This Is
 
 A professional résumé site and, simultaneously, a small working demonstration
-of the platform-engineering practices it describes: a golden-path static-site
-deployment on AWS, all infrastructure defined as code, a real CI/CD pipeline
-with no long-lived secrets, and a documented AI-assisted build process.
+of the engineering practices it describes: a serverless application on AWS,
+all infrastructure defined as code, a real CI/CD pipeline with no long-lived
+secrets, AI agents with limited authority, and a documented AI-assisted build
+process.
 
 The résumé content is sourced from Raymond Page's actual experience. The
 _way it was built_ is the artifact — see [**How This Was Built →**](site/how-it-was-built.html)
@@ -57,6 +58,9 @@ developer-experience-concepts/
 │   └── tsconfig.json
 ├── site/                       # Static site files
 │   ├── index.html              # Résumé page
+│   ├── underwriting-demo.*     # Same-day underwriting demo (+ underwriting-cases.json)
+│   ├── agentic-engineering.*   # Leading a team's shift to AI agents
+│   ├── 100-day-plan.*          # Underwriting modernization plan (+ PDF)
 │   ├── how-it-was-built.html   # Engineering write-up
 │   ├── 404.html                # Custom error page
 │   ├── styles.css              # Design system (CSS custom properties)
@@ -101,8 +105,8 @@ Every push to `main` triggers the `deploy.yml` workflow:
 2. **Assume AWS role** via GitHub OIDC — short-lived credentials, no stored keys.
 3. **`cdk deploy`** — provisions or updates the CloudFormation stack.
 4. **`aws s3 sync`** — uploads site files with correct `Cache-Control` headers:
-   - HTML: `no-cache` (appears immediately after CloudFront invalidation)
-   - CSS/JS: `max-age=31536000, immutable` (long cache; change filename to bust)
+   - HTML and JSON: `no-cache` (appears immediately after CloudFront invalidation)
+   - CSS/JS/PDF: `max-age=0, must-revalidate` (file names aren't content-hashed)
 5. **CloudFront invalidation** — ensures updated HTML is served globally within seconds.
 
 Pull requests that touch `infra/**` trigger a separate `cdk-diff.yml` workflow

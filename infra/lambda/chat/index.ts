@@ -26,10 +26,9 @@ const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60; // matches the login session cook
 const s3 = new S3Client({});
 const bedrock = new BedrockRuntimeClient({});
 
-const SITE_DATA_FILES = ['content.json', 'dora-metrics.json', 'security-scorecard.json', '100-day-plan.json', 'engineering-enablement.json'] as const;
+const SITE_DATA_FILES = ['content.json', '100-day-plan.json', 'agentic-engineering.json', 'underwriting-cases.json'] as const;
 
-// Cached across warm invocations. The DORA/security files refresh daily via
-// their own scheduled workflows, so a short cache is plenty fresh and saves
+// Cached across warm invocations. A short cache is plenty fresh and saves
 // an S3 round-trip (x4) on every chat message.
 let siteDataCache: { value: string; fetchedAt: number } | undefined;
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -61,18 +60,18 @@ async function getSiteData(): Promise<string> {
 
 const PAGE_NAMES: Record<string, string> = {
   resume: 'the Résumé page',
-  'dora-metrics': 'the DORA Metrics page',
-  'security-scorecard': 'the Security Scorecard page',
+  'underwriting-demo': 'the Underwriting Demo page',
+  'agentic-engineering': 'the Agentic Engineering page',
   '100-day-plan': 'the 100-Day Plan page',
-  'engineering-enablement': 'the Engineering Enablement page',
   'how-it-was-built': 'the How This Was Built page',
 };
 
 function buildSystemPrompt(page: string | undefined, siteData: string): string {
   const pageName = (page && PAGE_NAMES[page]) || 'the site';
   return [
-    'You are an AI assistant embedded on Raymond Page\'s developer-experience résumé site.',
+    'You are an AI assistant embedded on Raymond Page\'s résumé site.',
     'You help visitors (recruiters, hiring managers, engineers) understand his experience and this site.',
+    'The underwriting demo uses synthetic data and illustrative rules; never present it as any company\'s real underwriting.',
     '',
     'Rules you must always follow:',
     '- Always be clear you are an AI assistant, not Raymond himself. Never speak in the first person as Raymond.',

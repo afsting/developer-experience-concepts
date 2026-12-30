@@ -167,21 +167,26 @@ describe('ResumeSiteStack', () => {
     });
   });
 
-  test('Chat function IAM policy is scoped to exactly the five public JSON files', () => {
+  test('Chat function IAM policy is scoped to exactly the four public JSON files', () => {
     template.hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: {
         Statement: Match.arrayWith([
           Match.objectLike({
             Action: 's3:GetObject',
-            Resource: Match.arrayWith([
-              Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([Match.stringLikeRegexp('content\\.json')])]) }),
-              Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([Match.stringLikeRegexp('dora-metrics\\.json')])]) }),
-              Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([Match.stringLikeRegexp('security-scorecard\\.json')])]) }),
-              Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([Match.stringLikeRegexp('100-day-plan\\.json')])]) }),
-              Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([Match.stringLikeRegexp('engineering-enablement\\.json')])]) }),
-            ]),
+            Resource: ['content', '100-day-plan', 'agentic-engineering', 'underwriting-cases'].map((name) =>
+              Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([Match.stringLikeRegexp(`${name}\\.json`)])]) }),
+            ),
           }),
         ]),
+      },
+    });
+  });
+
+  test('Underwriting route is exposed through CloudFront and API Gateway', () => {
+    template.hasResourceProperties('AWS::ApiGatewayV2::Route', { RouteKey: 'POST /api/underwrite' });
+    template.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: {
+        CacheBehaviors: Match.arrayWith([Match.objectLike({ PathPattern: '/api/underwrite' })]),
       },
     });
   });

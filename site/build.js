@@ -5,10 +5,9 @@
  * vanilla JS (no build step required) so the site can be served directly
  * from S3/CloudFront without a bundler.
  *
- * Separation of content (content.json) from template (index.html + build.js)
- * mirrors the golden-path / "content as data" principle described in
- * how-it-was-built.html — updating the résumé means editing the JSON,
- * not touching HTML.
+ * Content (content.json) is kept separate from the template (index.html +
+ * build.js), as described in how-it-was-built.html — updating the résumé
+ * means editing the JSON, not touching HTML.
  */
 
 (function () {
@@ -123,7 +122,7 @@
   }
 
   // Fetch content.json relative to this script
-  fetch('content.json')
+  fetch('content.json?v=2')
     .then(function (res) {
       if (!res.ok) throw new Error('Failed to load content: ' + res.status);
       return res.json();

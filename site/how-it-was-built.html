@@ -13,7 +13,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="How This Was Built – Raymond Page" />
   <meta name="twitter:description" content="How this résumé site was built: AWS S3 + CloudFront, CDK, GitHub Actions OIDC, and AI-assisted engineering." />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body data-page="how-it-was-built" class="has-side-nav">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -25,8 +25,8 @@
       <li><a href="#access-control">Access Control</a></li>
       <li><a href="#cicd">CI/CD Pipeline</a></li>
       <li><a href="#content-architecture">Content Architecture</a></li>
-      <li><a href="#golden-path">Golden-Path Demo</a></li>
       <li><a href="#devsecops">DevSecOps</a></li>
+      <li><a href="#underwriting-demo">Underwriting Agent</a></li>
       <li><a href="#ai-assistant">AI Assistant Applet</a></li>
       <li><a href="#ai-assisted">AI-Assisted Build</a></li>
       <li><a href="#cost">Estimated Cost</a></li>
@@ -48,17 +48,18 @@
     <h2 id="overview">Overview</h2>
     <p>
       This résumé site is intentionally a small, working demonstration of the
-      platform-engineering practices described in the résumé itself: a golden-path
-      static-site deployment on AWS, all infrastructure defined as code, a real
-      CI/CD pipeline with no long-lived secrets, invite-only access control, a
-      live page-aware AI assistant, and a documented AI-assisted build process.
+      engineering practices described in the résumé itself: a serverless
+      application on AWS, all infrastructure defined as code, a real CI/CD
+      pipeline with no long-lived secrets, invite-only access control, AI agents
+      with limited authority, and a documented AI-assisted build process.
       The site is not a novelty — the architecture is the point.
     </p>
     <div class="callout">
-      <strong>Why this matters for the DevEx role:</strong> The job description asks
-      for hands-on experience with internal developer platforms, golden paths,
-      IaC, GitHub Actions, and evaluating AI-assisted engineering practices.
-      This project exercises all of those muscles on a real, public artifact.
+      <strong>Why it matters for this role:</strong> The job is to modernize
+      underwriting with responsible AI and to lead a team that directs and
+      reviews AI agents. This site was built that way, and its
+      <a href="underwriting-demo.html">underwriting demo</a> shows one approach
+      to limiting what an agent is allowed to decide.
     </div>
 
     <h2 id="architecture">Architecture</h2>
@@ -71,7 +72,7 @@
       only authorized principal that can read objects from the bucket.
     </p>
     <p>
-      This is the textbook "golden path" architecture for static sites on AWS:
+      This is the standard architecture for static sites on AWS:
       fast global edge delivery, HTTPS enforced end-to-end, origin kept private,
       and essentially zero operational overhead at this traffic level.
     </p>
@@ -79,7 +80,7 @@
     <h3>Caching Strategy</h3>
     <ul>
       <li><strong>HTML files</strong> — <code>Cache-Control: no-cache</code> (1-second CloudFront TTL). Updates appear immediately after a CloudFront invalidation.</li>
-      <li><strong>Static assets</strong> (CSS, JS, images) — long cache TTL (1 year). These are treated as immutable; change the filename/hash to bust cache.</li>
+      <li><strong>Static assets</strong> (CSS, JS) — cached at the CloudFront edge and invalidated on deploy. Browsers revalidate them, because file names aren't content-hashed.</li>
     </ul>
 
     <h3>HTTPS &amp; Custom Domain</h3>
@@ -182,40 +183,9 @@
       reads the JSON at page load and populates the DOM.
     </p>
     <p>
-      This "content as data" separation mirrors the golden-path / platform-template
-      pattern central to developer experience work: the <em>what</em> (content) is
-      decoupled from the <em>how</em> (template), so authors don't need to understand
-      the rendering layer to update content.
+      Keeping content separate from presentation means a wording change never
+      touches the rendering code.
     </p>
-
-    <h2 id="golden-path">Golden-Path / Internal Developer Platform Demo</h2>
-    <p>
-      Beyond the static-site architecture itself, this repo demonstrates two
-      concrete, low-cost IDP practices: it's enabled as a GitHub
-      <strong>template repository</strong> (a literal "use this template"
-      clone-and-go starting point, not just a description of one), and it
-      ships a <code>catalog-info.yaml</code> at the repo root — Backstage's
-      service-catalog descriptor format — describing this service's owner,
-      links, and lifecycle stage. Neither requires running a full IDP
-      (Backstage, Port, Cortex, etc.) to be a valid, inspectable artifact.
-    </p>
-    <p>
-      <a class="button" href="https://github.com/new?template_name=developer-experience-concepts&amp;template_owner=afsting" target="_blank" rel="noopener noreferrer">Use this template →</a>
-    </p>
-    <div class="callout">
-      <strong>Grounded in real experience:</strong> This mirrors work already
-      done at scale — one of the first templates onboarded to Mutual of
-      Omaha's Common Technology Platform Service Portal (CTPSP) was a
-      MuleSoft API template Raymond authored, which remains heavily used
-      today and continues to save developers significant time baselining
-      new MuleSoft APIs.
-    </div>
-    <h3>Live <code>catalog-info.yaml</code></h3>
-    <p>
-      Fetched at page load directly from this repo's default branch — not
-      pasted in, so it always reflects the real file.
-    </p>
-    <pre class="catalog-render"><code id="catalog-info-render">Loading…</code></pre>
 
     <h2 id="devsecops">DevSecOps CI Hardening</h2>
     <p>
@@ -242,19 +212,29 @@
     </div>
     <p>
       These badges are GitHub's own live status images — they aren't
-      screenshots, they update automatically as the workflows run. See the
-      <a href="security-scorecard.html">Security Scorecard</a> for a working
-      artifact built the same way as the DORA metrics page: a scheduled
-      job pulls this repo's own CodeQL alert counts, Dependabot PR activity,
-      and current <code>npm audit</code> findings and renders them live.
+      screenshots, they update automatically as the workflows run.
     </p>
+
+    <h2 id="underwriting-demo">Underwriting Agent</h2>
+    <p>
+      The <a href="underwriting-demo.html">underwriting demo</a> posts a case ID
+      to <code>/api/underwrite</code>. A Lambda runs a deterministic rules
+      engine, then an evidence-review agent: a tool-use loop on the Bedrock
+      <code>Converse</code> API with Amazon Nova Lite.
+    </p>
+    <ul>
+      <li><strong>Limits enforced in code.</strong> The agent can only add a referral. A failure, a timeout, or a review submitted before all the evidence was read also refers.</li>
+      <li><strong>Grounding check.</strong> Each concern's quote is matched against the source record and labelled if it isn't found. The concern still goes to a person.</li>
+      <li><strong>No visitor text reaches the model.</strong> Only server-held synthetic cases are evaluated.</li>
+      <li><strong>Model chosen by measurement.</strong> The chat assistant's model has a 10 request-per-minute quota in this account, too low for a multi-call agent, so the agent uses a model with its own, much higher quota.</li>
+    </ul>
 
     <h2 id="ai-assistant">AI Assistant Applet</h2>
     <p>
       Every page carries a small floating <strong>Ask AI</strong> button — a
       page-aware assistant that answers questions grounded in this site's own
-      published data (the résumé, DORA metrics, security scorecard, and
-      100-day plan JSON). It knows which page you're on and says so; try it.
+      published data (the résumé, 100-day plan, agentic engineering, and demo
+      case JSON). It knows which page you're on and says so; try it.
     </p>
     <p>
       Deliberately <strong>no Bedrock Agent or Knowledge Base</strong>: this
@@ -292,7 +272,7 @@
     </ul>
     <h3>What Was Human-Reviewed and Edited</h3>
     <ul>
-      <li><strong>All résumé content</strong> — sourced directly from the source résumé document. No AI-generated claims about experience, titles, dates, or metrics.</li>
+      <li><strong>All résumé content</strong> — sourced from the source résumé document and details Raymond supplied. AI helped tailor the wording; claims about experience, titles, dates, and metrics are his to verify.</li>
       <li><strong>Security choices</strong> — OIDC over static keys, OAC over public bucket, block-public-access settings — each was a deliberate decision, not an AI default.</li>
       <li><strong>CDK construct selection</strong> — e.g., choosing <code>aws_cloudfront.Distribution</code> with OAC over the legacy <code>CloudFrontWebDistribution</code>.</li>
       <li><strong>This write-up</strong> — drafted with AI assistance, then read and edited by hand for accuracy and tone.</li>
@@ -303,8 +283,8 @@
       work that normally takes an hour of copy-pasting boilerplate took minutes.
       The value was in moving quickly from "blank repo" to "working skeleton" so
       human judgment could be applied to the parts that matter: content accuracy,
-      security posture, and architectural decisions. That is exactly the model the
-      DevEx role is meant to enable at scale.
+      security posture, and architectural decisions. That is the working model
+      this role asks a team to grow into.
     </p>
 
     <h2 id="cost">Estimated AWS Cost</h2>
@@ -340,36 +320,31 @@
 │   ├── workflows/
 │   │   ├── deploy.yml               # Deploy on push to main
 │   │   ├── cdk-diff.yml             # CDK diff on every PR (self-gating)
-│   │   ├── codeql.yml               # SAST scanning
-│   │   ├── dora-metrics.yml         # Scheduled DORA metrics refresh
-│   │   └── security-scorecard.yml   # Scheduled security scorecard refresh
+│   │   └── codeql.yml               # SAST scanning
 │   ├── dependabot.yml
 │   └── pull_request_template.md
-├── catalog-info.yaml            # Backstage service-catalog descriptor
 ├── infra/                       # AWS CDK app (TypeScript)
 │   ├── bin/resume-site.ts       # CDK app entry point
 │   ├── lib/resume-site-stack.ts # The whole stack: S3/CloudFront, OTP
-│   │                             # gate, DORA/security IAM, AI applet,
-│   │                             # custom domain, cost alarm
+│   │                             # gate, AI features, custom domain,
+│   │                             # cost alarm
 │   ├── lambda/
 │   │   ├── requestCode/ verifyCode/ admin/ kvsSeed/  # OTP gate
 │   │   ├── chat/                # AI assistant applet backend
+│   │   ├── underwriting/        # Rules engine + evidence-review agent
 │   │   └── common/              # Shared session/dynamo/S3 helpers
 │   ├── cloudfront-functions/session-check.js  # OTP gate edge check
 │   ├── test/                    # jest unit tests (aws-cdk-lib assertions)
 │   └── .eslintrc.json
-├── scripts/                      # dependency-free Node scripts
-│   ├── dora-metrics.mjs
-│   └── security-scorecard.mjs
 ├── site/                         # Static site content
 │   ├── index.html                # Résumé page (template)
 │   ├── how-it-was-built.html     # This page
-│   ├── dora-metrics.html / .js   # DORA scorecard
-│   ├── security-scorecard.html / .js
 │   ├── 100-day-plan.html / .js / .json / .pdf
+│   ├── agentic-engineering.html / .js / .json
+│   ├── underwriting-demo.html / .js / underwriting-cases.json
 │   ├── login.html / admin.html   # OTP gate UI
 │   ├── chat-widget.js            # AI assistant applet frontend
-│   ├── nav.js / catalog-render.js
+│   ├── nav.js                    # Shared header navigation
 │   ├── styles.css                # Design system
 │   ├── build.js                  # Résumé content renderer
 │   └── content.json              # Résumé data (edit this to update content)
@@ -384,8 +359,7 @@
     </div>
   </footer>
 
-  <script src="nav.js"></script>
-  <script src="catalog-render.js"></script>
-  <script src="chat-widget.js"></script>
+  <script src="nav.js?v=2"></script>
+  <script src="chat-widget.js?v=2"></script>
 </body>
 </html>
